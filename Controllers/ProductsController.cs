@@ -22,10 +22,23 @@ namespace WM.Products.Controllers
         /// <returns>An enumerable collection of all <see cref="Product"/> objects in the store. The collection will be empty if
         /// no products are available.</returns>
         [HttpGet(Name = "GetAllProducts")]
-        public IActionResult GetAll()
+        public IActionResult GetAll([FromQuery] bool? active)
         {
-            // TODO: Change return type
-            return Ok(ProductStore.Products);
+            var products = ProductStore.Products.AsQueryable();
+
+            // 1. if active is true, return only active products
+            if (active == true)
+            {
+                products = products.Where(p => p.Active);
+            }
+
+            // 2. if active is false, return only inactive products
+            if (active == false)
+            {
+                products = products.Where(p => !p.Active);
+            }
+
+            return Ok(products.ToList());
         }
 
         [HttpGet("{sku}", Name = "GetProduct")]
