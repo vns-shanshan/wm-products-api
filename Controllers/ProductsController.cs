@@ -21,7 +21,7 @@ namespace WM.Products.Controllers
         /// </summary>
         /// <returns>An enumerable collection of all <see cref="Product"/> objects in the store. The collection will be empty if
         /// no products are available.</returns>
-        [HttpGet(Name = "GetAllProducts")]
+        [HttpGet()]
         public IActionResult GetAll([FromQuery] bool? active)
         {
             var products = ProductStore.Products.AsQueryable();
@@ -41,7 +41,7 @@ namespace WM.Products.Controllers
             return Ok(products.ToList());
         }
 
-        [HttpGet("{sku}", Name = "GetProduct")]
+        [HttpGet("{sku}")]
         public IActionResult GetOne([FromRoute] string sku)
         {
             // 1. find the product
@@ -64,7 +64,7 @@ namespace WM.Products.Controllers
         /// <returns>An IActionResult that represents the result of the create operation. Returns 201 Created with the product
         /// details if successful; returns 409 Conflict if a product with the same SKU already exists; returns 400 Bad
         /// Request if the product data is invalid.</returns>
-        [HttpPost(Name = "CreateAProduct")]
+        [HttpPost()]
         public IActionResult Create([FromBody] Product product)
         {
             // 1. Check if a product with the same SKU already exists
@@ -92,7 +92,7 @@ namespace WM.Products.Controllers
             return CreatedAtRoute("GetProduct", new { sku = product.SKU }, product);
         }
 
-        [HttpDelete("{sku}", Name = "DeleteAProduct")]
+        [HttpDelete("{sku}")]
         public IActionResult Delete([FromRoute] string sku)
         {
             // 1. find the product
@@ -111,7 +111,7 @@ namespace WM.Products.Controllers
             return Ok(foundProduct);
         }
 
-        [HttpPut("{sku}", Name = "UpdateAProduct")]
+        [HttpPut("{sku}")]
         public IActionResult Update([FromRoute] string sku, [FromBody] Product updatedProduct)
         {
             // 1. find the product
