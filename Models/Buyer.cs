@@ -1,6 +1,4 @@
-﻿using System.ComponentModel.DataAnnotations;
-
-namespace WM.Products.Models
+﻿namespace WM.Products.Models
 {
     public class Buyer
     {

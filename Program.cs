@@ -1,4 +1,3 @@
-
 using Microsoft.AspNetCore.Builder;
 
 namespace WM.Products
@@ -20,18 +19,21 @@ namespace WM.Products
             // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
             builder.Services.AddOpenApi();
 
+            // Register Services
+            builder.Services.AddSingleton<Services.INotify, Services.NotifyService>();
+
             var app = builder.Build();
 
             // Configure the HTTP request pipeline.
             if (app.Environment.IsDevelopment())
             {
+                app.UseSwagger();
                 app.UseSwaggerUI();
             }
 
             app.UseHttpsRedirection();
 
             app.UseAuthorization();
-
 
             app.MapControllers();
 
