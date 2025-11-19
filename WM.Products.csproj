@@ -9,4 +9,8 @@
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.0" />
     <PackageReference Include="Swashbuckle.AspNetCore" Version="10.0.1" />
   </ItemGroup>
+
+  <ItemGroup>
+    <Compile Remove="WM.Products.Tests\**\*.cs" />
+  </ItemGroup>
 </Project>
