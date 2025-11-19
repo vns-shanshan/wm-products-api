@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using WM.Products.Data;
 using WM.Products.Models;
+using WM.Products.Models.Requests;
 using WM.Products.Services;
 
 namespace WM.Products.Controllers
@@ -10,34 +11,18 @@ namespace WM.Products.Controllers
     public class ProductsController : ControllerBase
     {
         private readonly INotify _notifyService;
+        private readonly IProduct _productService;
 
-        public ProductsController(INotify notifyService)
+        public ProductsController(INotify notifyService, IProduct productService)
         {
             _notifyService = notifyService;
+            _productService = productService;
         }
 
-        /// <summary>
-        /// Retrieves all products available in the store.
-        /// </summary>
-        /// <returns>An enumerable collection of all <see cref="Product"/> objects in the store. The collection will be empty if
-        /// no products are available.</returns>
-        [HttpGet(Name = "GetAllProducts")]
-        public IActionResult GetAll([FromQuery] bool? active)
+        [HttpGet()]
+        public IActionResult GetAll([FromQuery] ProductQuery query)
         {
-            var products = ProductStore.Products.AsQueryable();
-
-            // 1. if active is true, return only active products
-            if (active == true)
-            {
-                products = products.Where(p => p.Active);
-            }
-
-            // 2. if active is false, return only inactive products
-            if (active == false)
-            {
-                products = products.Where(p => !p.Active);
-            }
-
+            var products = _productService.Search(query);
             return Ok(products.ToList());
         }
 
@@ -45,7 +30,7 @@ namespace WM.Products.Controllers
         public IActionResult GetOne([FromRoute] string sku)
         {
             // 1. find the product
-            var foundProduct = ProductStore.Products.FirstOrDefault((p) => p.SKU == sku);
+            var foundProduct = _productService.FindBySKU(sku);
 
             // 2. check if product exists
             if (foundProduct == null)
@@ -57,21 +42,14 @@ namespace WM.Products.Controllers
             return Ok(foundProduct);
         }
 
-        /// <summary>
-        /// Creates a new product with the specified details.
-        /// </summary>
-        /// <param name="product">The product to create. The product's SKU must be unique and the BuyerId must be specified.</param>
-        /// <returns>An IActionResult that represents the result of the create operation. Returns 201 Created with the product
-        /// details if successful; returns 409 Conflict if a product with the same SKU already exists; returns 400 Bad
-        /// Request if the product data is invalid.</returns>
-        [HttpPost(Name = "CreateAProduct")]
+        [HttpPost()]
         public IActionResult Create([FromBody] Product product)
         {
             // 1. Check if a product with the same SKU already exists
-            var isDuplicateSku = ProductStore.Products.Any((p) => p.SKU == product.SKU);
+            var foundProduct = _productService.FindBySKU(product.SKU);
 
             // 2. If it does, return a 409 Conflict response
-            if (isDuplicateSku)
+            if (foundProduct != null)
             {
                 return Conflict($"A product with SKU '{product.SKU}' already exists.");
             }
@@ -86,17 +64,16 @@ namespace WM.Products.Controllers
             }
 
             // 5. Add the new product to the store
-            ProductStore.Products.Add(product);
+            _productService.AddProduct(product);
 
-            // TODO: Explain
             return CreatedAtRoute("GetProduct", new { sku = product.SKU }, product);
         }
 
-        [HttpDelete("{sku}", Name = "DeleteAProduct")]
+        [HttpDelete("{sku}")]
         public IActionResult Delete([FromRoute] string sku)
         {
             // 1. find the product
-            var foundProduct = ProductStore.Products.FirstOrDefault((p) => p.SKU == sku);
+            var foundProduct = _productService.FindBySKU(sku);
 
             // 2. if not found, return 404
             if (foundProduct == null)
@@ -105,17 +82,16 @@ namespace WM.Products.Controllers
             }
 
             // 3. remove the product
-            ProductStore.Products.Remove(foundProduct);
+            _productService.RemoveProduct(foundProduct);
 
-            // TODO: check with chatgpt
-            return Ok(foundProduct);
+            return NoContent();
         }
 
-        [HttpPut("{sku}", Name = "UpdateAProduct")]
+        [HttpPut("{sku}")]
         public IActionResult Update([FromRoute] string sku, [FromBody] Product updatedProduct)
         {
             // 1. find the product
-            var foundProduct = ProductStore.Products.FirstOrDefault((p) => p.SKU == sku);
+            var foundProduct = _productService.FindBySKU(sku);
 
             // 2. if not found, return 404
             if (foundProduct == null)
