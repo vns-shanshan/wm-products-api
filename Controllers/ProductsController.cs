@@ -17,10 +17,12 @@ namespace WM.Products.Controllers
         }
 
         /// <summary>
-        /// Retrieves all products available in the store.
+        /// Retrieves a list of products, optionally filtered by their active status.
         /// </summary>
-        /// <returns>An enumerable collection of all <see cref="Product"/> objects in the store. The collection will be empty if
-        /// no products are available.</returns>
+        /// <param name="active">An optional value indicating whether to filter products by their active status. If <see langword="true"/>,
+        /// only active products are returned; if <see langword="false"/>, only inactive products are returned; if <see
+        /// langword="null"/>, all products are returned.</param>
+        /// <returns>An <see cref="IActionResult"/> containing a list of products that match the specified active status filter.</returns>
         [HttpGet()]
         public IActionResult GetAll([FromQuery] bool? active)
         {
@@ -41,7 +43,13 @@ namespace WM.Products.Controllers
             return Ok(products.ToList());
         }
 
-        [HttpGet("{sku}")]
+        /// <summary>
+        /// Retrieves the product with the specified SKU.
+        /// </summary>
+        /// <param name="sku">The unique SKU identifier of the product to retrieve. Cannot be null.</param>
+        /// <returns>An <see cref="OkObjectResult"/> containing the product if found; otherwise, a <see
+        /// cref="NotFoundObjectResult"/> indicating that the product does not exist.</returns>
+        [HttpGet("{sku}", Name = "GetProduct")]
         public IActionResult GetOne([FromRoute] string sku)
         {
             // 1. find the product
@@ -88,10 +96,15 @@ namespace WM.Products.Controllers
             // 5. Add the new product to the store
             ProductStore.Products.Add(product);
 
-            // TODO: Explain
             return CreatedAtRoute("GetProduct", new { sku = product.SKU }, product);
         }
 
+        /// <summary>
+        /// Deletes the product with the specified SKU from the product store.
+        /// </summary>
+        /// <param name="sku">The SKU of the product to delete. Cannot be null.</param>
+        /// <returns>A 204 No Content response if the product was successfully deleted; otherwise, a 404 Not Found response if
+        /// the product does not exist.</returns>
         [HttpDelete("{sku}")]
         public IActionResult Delete([FromRoute] string sku)
         {
@@ -107,10 +120,19 @@ namespace WM.Products.Controllers
             // 3. remove the product
             ProductStore.Products.Remove(foundProduct);
 
-            // TODO: check with chatgpt
-            return Ok(foundProduct);
+            return NoContent();
         }
 
+        /// <summary>
+        /// Updates the details of an existing product identified by its SKU.
+        /// </summary>
+        /// <remarks>If the product's active status is changed from <see langword="true"/> to <see
+        /// langword="false"/>, a notification is sent to the buyer. The SKU in the route is used to identify the
+        /// product; the SKU in the request body is not used.</remarks>
+        /// <param name="sku">The unique SKU (stock keeping unit) of the product to update. Cannot be null.</param>
+        /// <param name="updatedProduct">The updated product information to apply. The SKU property of this object is ignored.</param>
+        /// <returns>An HTTP 200 response containing the updated product if the update is successful; otherwise, an HTTP 404
+        /// response if the product does not exist.</returns>
         [HttpPut("{sku}")]
         public IActionResult Update([FromRoute] string sku, [FromBody] Product updatedProduct)
         {
