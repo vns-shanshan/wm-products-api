@@ -21,6 +21,7 @@ namespace WM.Products
 
             // Register Services
             builder.Services.AddSingleton<Services.INotify, Services.NotifyService>();
+            builder.Services.AddScoped<Services.IProduct, Services.ProductService>();
 
             var app = builder.Build();
 
