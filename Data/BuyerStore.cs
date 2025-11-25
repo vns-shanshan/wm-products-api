@@ -2,7 +2,7 @@
 
 namespace WM.Products.Data
 {
-    public class BuyerStore
+    public static class BuyerStore
     {
         public static readonly List<Buyer> Buyers =
         [

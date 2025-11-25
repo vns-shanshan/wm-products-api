@@ -2,7 +2,7 @@
 
 namespace WM.Products.Data
 {
-    public class ProductStore
+    public static class ProductStore
     {
         public static List<Product> Products { get; set; }
 

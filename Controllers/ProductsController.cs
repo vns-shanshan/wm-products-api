@@ -12,11 +12,17 @@ namespace WM.Products.Controllers
     {
         private readonly INotify _notifyService;
         private readonly IProduct _productService;
+        private readonly IBuyerService _buyerService;
 
-        public ProductsController(INotify notifyService, IProduct productService)
+        public ProductsController(
+            INotify notifyService,
+            IProduct productService,
+            IBuyerService buyerService
+        )
         {
             _notifyService = notifyService;
             _productService = productService;
+            _buyerService = buyerService;
         }
 
         [HttpGet()]
@@ -55,7 +61,7 @@ namespace WM.Products.Controllers
             }
 
             // 3. Check if the BuyerId is valid (not null or empty)
-            var buyerExists = BuyerStore.Buyers.Any((b) => b.Id == product.BuyerId);
+            var buyerExists = _buyerService.BuyerExists(product.BuyerId);
 
             // 4. If the BuyerId is invalid, return a 400 Bad Request response
             if (!buyerExists)
@@ -107,9 +113,7 @@ namespace WM.Products.Controllers
             }
 
             // 3. update the product
-            foundProduct.Title = updatedProduct.Title;
-            foundProduct.Description = updatedProduct.Description;
-            foundProduct.Active = updatedProduct.Active;
+            _productService.UpdateProduct(updatedProduct);
 
             return Ok(foundProduct);
         }

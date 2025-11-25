@@ -10,6 +10,7 @@ namespace WM.Products.Services
         Product? FindBySKU(string sku);
         void AddProduct(Product product);
         void RemoveProduct(Product product);
+        void UpdateProduct(Product updatedProduct);
     }
 
     public class ProductService : IProduct
@@ -77,6 +78,15 @@ namespace WM.Products.Services
         public void RemoveProduct(Product product)
         {
             ProductStore.Products.Remove(product);
+        }
+
+        public void UpdateProduct(Product updatedProduct)
+        {
+            var foundProduct = ProductStore.Products.First((p) => p.SKU == updatedProduct.SKU);
+
+            foundProduct.Title = updatedProduct.Title;
+            foundProduct.Description = updatedProduct.Description;
+            foundProduct.Active = updatedProduct.Active;
         }
     }
 }
